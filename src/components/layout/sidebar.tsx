@@ -36,6 +36,7 @@ import {
   Store,
   FileCheck,
   Layers,
+  BrainCircuit,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -116,8 +117,9 @@ const navGroups: NavGroup[] = [
     ],
   },
   {
-    title: '系统',
+    title: 'AI 产品矩阵',
     items: [
+      { href: '/ai-master', label: 'AI 满房大师', icon: BrainCircuit },
       { href: '/ai-assistant', label: 'AI 助手', icon: Sparkles },
       { href: '/settings', label: '系统设置', icon: Settings },
     ],
