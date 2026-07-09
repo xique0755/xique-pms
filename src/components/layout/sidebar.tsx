@@ -30,6 +30,10 @@ import {
   Ticket,
   Smartphone,
   Monitor,
+  Crown,
+  Gift,
+  ShoppingBag,
+  Store,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -59,6 +63,7 @@ const navGroups: NavGroup[] = [
     title: '宾客服务',
     items: [
       { href: '/guests', label: '宾客中心', icon: Users },
+      { href: '/member-center', label: '会员中心', icon: Crown },
       { href: '/housekeeping', label: '管家服务', icon: SprayCan },
       { href: '/food-beverage', label: '餐饮管理', icon: UtensilsCrossed },
     ],
@@ -77,9 +82,17 @@ const navGroups: NavGroup[] = [
     items: [
       { href: '/ota', label: 'OTA渠道', icon: Globe },
       { href: '/direct-channel', label: '直销渠道', icon: Smartphone },
+      { href: '/mini-program', label: '小程序预订', icon: Store },
       { href: '/revenue', label: '收益管理', icon: TrendingUp },
       { href: '/marketing', label: '营销管理', icon: Megaphone },
       { href: '/distribution', label: '分销系统', icon: Share2 },
+    ],
+  },
+  {
+    title: '商城',
+    items: [
+      { href: '/points-mall', label: '积分商城', icon: Gift },
+      { href: '/hotel-shop', label: '酒店商城', icon: ShoppingBag },
     ],
   },
   {
