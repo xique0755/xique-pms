@@ -208,6 +208,19 @@ export function Sidebar() {
         ))}
       </nav>
 
+      {/* Super Admin Link */}
+      {!collapsed && (
+        <div className="px-3 pb-2">
+          <Link
+            href="/super-admin"
+            className="flex items-center gap-2 rounded-lg border border-brand-gold/20 bg-brand-gold/5 px-3 py-2 text-xs text-brand-gold hover:bg-brand-gold/10 transition-all"
+          >
+            <Crown className="h-3.5 w-3.5" />
+            <span>超级管理后台</span>
+          </Link>
+        </div>
+      )}
+
       {/* Collapse Toggle */}
       <div className="flex h-10 items-center justify-center border-t border-sidebar-border/30 shrink-0">
         <button

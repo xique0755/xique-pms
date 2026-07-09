@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Lock, User, Phone, Sparkles } from 'lucide-react';
+import { Eye, EyeOff, Lock, User, Phone, Sparkles, Building2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,6 +16,14 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [selectedHotel, setSelectedHotel] = useState('H001');
+
+  const hotelList = [
+    { id: 'super', name: '超级管理后台', brand: '喜雀总部' },
+    { id: 'H001', name: '喜雀国际酒店', brand: '深圳' },
+    { id: 'H002', name: '喜雀商务酒店', brand: '广州' },
+    { id: 'H003', name: '喜雀海景度假村', brand: '三亚' },
+  ];
 
   const handleLogin = async () => {
     setLoading(true);
@@ -28,7 +36,11 @@ export default function LoginPage() {
     const isValidPhone = loginType === 'phone' && phone === '13928457233' && password === 'xq123456';
 
     if (isValidAccount || isValidPhone) {
-      router.push('/');
+      if (selectedHotel === 'super') {
+        router.push('/super-admin');
+      } else {
+        router.push('/');
+      }
     } else {
       setError('账号或密码错误');
     }
@@ -78,6 +90,22 @@ export default function LoginPage() {
         {/* Login form card */}
         <Card className="bg-white/[0.04] backdrop-blur-xl border border-white/[0.08] shadow-2xl">
           <CardContent className="p-8">
+            {/* Hotel selector */}
+            <div className="relative mb-4">
+              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
+              <select
+                value={selectedHotel}
+                onChange={(e) => setSelectedHotel(e.target.value)}
+                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-white text-sm appearance-none cursor-pointer focus:outline-none focus:border-[#D4A853]/40 focus:ring-1 focus:ring-[#D4A853]/10"
+              >
+                {hotelList.map((hotel) => (
+                  <option key={hotel.id} value={hotel.id} className="bg-[#1a1f2e] text-white">
+                    {hotel.name} · {hotel.brand}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             {/* Login type tabs */}
             <div className="flex gap-1 p-1 bg-white/[0.04] rounded-lg mb-6">
               <button
