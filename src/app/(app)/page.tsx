@@ -15,7 +15,9 @@ import {
   ArrowRightLeft,
   LogIn,
   LogOut,
+  BarChart3,
 } from 'lucide-react';
+import Link from 'next/link';
 import {
   generateRooms,
   generateReservations,
@@ -99,12 +101,16 @@ export default function DashboardPage() {
   return (
     <div className="p-6 space-y-6">
       {/* Page Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex items-center justify-between animate-fade-in">
         <div>
           <h1 className="text-2xl font-bold text-foreground">运营总览</h1>
           <p className="text-sm text-muted-foreground mt-1">实时掌握酒店运营全貌</p>
         </div>
         <div className="flex items-center gap-3">
+          <Link href="/data-screen" className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 bg-primary/5 hover:bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/10 transition-colors">
+            <BarChart3 className="w-3.5 h-3.5" />
+            <span>数据大屏</span>
+          </Link>
           <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border">
             <Clock className="w-3.5 h-3.5" />
             <span>更新于 {new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>
@@ -114,44 +120,52 @@ export default function DashboardPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="今日入住率"
-          value={`${occupancyRate}%`}
-          subtitle={`${occupiedRooms}/${totalRooms} 间`}
-          icon={BedDouble}
-          trend={occupancyRate > 70 ? 'up' : 'down'}
-          trendValue={`${Math.abs(occupancyRate - 70)}%`}
-          accentColor="#D4A853"
-          sparkData={revenueData.map((d) => d.occupancy)}
-        />
-        <StatCard
-          title="今日营收"
-          value={`¥${todayRevenue.toLocaleString()}`}
-          subtitle="较昨日"
-          icon={DollarSign}
-          trend={revenueChange >= 0 ? 'up' : 'down'}
-          trendValue={`${Math.abs(revenueChange).toFixed(1)}%`}
-          accentColor="#10B981"
-          sparkData={revenueData.map((d) => d.revenue / 1000)}
-        />
-        <StatCard
-          title="今日入住"
-          value={String(todayCheckIns)}
-          subtitle={`退房 ${todayCheckOuts} 间`}
-          icon={ArrowRightLeft}
-          trend="up"
-          trendValue="+3"
-          accentColor="#3B82F6"
-        />
-        <StatCard
-          title="待处理事项"
-          value={String(cleaningRooms + rooms.filter((r) => r.status === 'maintenance').length)}
-          subtitle={`${cleaningRooms} 间待清洁`}
-          icon={AlertCircle}
-          trend="neutral"
-          trendValue=""
-          accentColor="#F59E0B"
-        />
+        <div className="animate-fade-in stagger-1">
+          <StatCard
+            title="今日入住率"
+            value={`${occupancyRate}%`}
+            subtitle={`${occupiedRooms}/${totalRooms} 间`}
+            icon={BedDouble}
+            trend={occupancyRate > 70 ? 'up' : 'down'}
+            trendValue={`${Math.abs(occupancyRate - 70)}%`}
+            accentColor="#D4A853"
+            sparkData={revenueData.map((d) => d.occupancy)}
+          />
+        </div>
+        <div className="animate-fade-in stagger-2">
+          <StatCard
+            title="今日营收"
+            value={`¥${todayRevenue.toLocaleString()}`}
+            subtitle="较昨日"
+            icon={DollarSign}
+            trend={revenueChange >= 0 ? 'up' : 'down'}
+            trendValue={`${Math.abs(revenueChange).toFixed(1)}%`}
+            accentColor="#10B981"
+            sparkData={revenueData.map((d) => d.revenue / 1000)}
+          />
+        </div>
+        <div className="animate-fade-in stagger-3">
+          <StatCard
+            title="今日入住"
+            value={String(todayCheckIns)}
+            subtitle={`退房 ${todayCheckOuts} 间`}
+            icon={ArrowRightLeft}
+            trend="up"
+            trendValue="+3"
+            accentColor="#3B82F6"
+          />
+        </div>
+        <div className="animate-fade-in stagger-4">
+          <StatCard
+            title="待处理事项"
+            value={String(cleaningRooms + rooms.filter((r) => r.status === 'maintenance').length)}
+            subtitle={`${cleaningRooms} 间待清洁`}
+            icon={AlertCircle}
+            trend="neutral"
+            trendValue=""
+            accentColor="#F59E0B"
+          />
+        </div>
       </div>
 
       {/* Charts Row - Revenue + Occupancy Combined */}
