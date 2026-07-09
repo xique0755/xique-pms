@@ -35,7 +35,7 @@ interface Hotel {
 
 // ==================== 模拟数据 ====================
 
-const hotels: Hotel[] = [
+const initialHotels: Hotel[] = [
   {
     id: 'H001', name: '喜雀国际酒店', brand: '喜雀', contact: '张总', phone: '13928457233',
     city: '深圳', rooms: 320, plan: 'flagship', status: 'active',
@@ -120,6 +120,54 @@ export default function SuperAdminPage() {
   const [planFilter, setPlanFilter] = useState<string>('all');
   const [selectedHotel, setSelectedHotel] = useState<Hotel | null>(null);
   const [showNewHotel, setShowNewHotel] = useState(false);
+  const [newHotelForm, setNewHotelForm] = useState({
+    name: '',
+    city: '',
+    contact: '',
+    phone: '',
+    rooms: '',
+    plan: 'basic' as Hotel['plan'],
+    startDate: new Date().toISOString().split('T')[0],
+    endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+  });
+  const [hotels, setHotels] = useState<Hotel[]>(initialHotels);
+
+  const handleCreateHotel = () => {
+    if (!newHotelForm.name || !newHotelForm.city || !newHotelForm.contact || !newHotelForm.phone || !newHotelForm.rooms) {
+      return;
+    }
+    const newHotel: Hotel = {
+      id: `h${hotels.length + 1}`,
+      name: newHotelForm.name,
+      brand: '喜雀酒店',
+      contact: newHotelForm.contact,
+      phone: newHotelForm.phone,
+      city: newHotelForm.city,
+      rooms: parseInt(newHotelForm.rooms),
+      plan: newHotelForm.plan,
+      status: 'active',
+      authCode: `XQ-${Date.now().toString(36).toUpperCase().slice(-4)}-${Math.random().toString(36).toUpperCase().slice(2, 6)}`,
+      startDate: newHotelForm.startDate,
+      endDate: newHotelForm.endDate,
+      maxRooms: planConfig[newHotelForm.plan].maxRooms,
+      maxUsers: 10,
+      currentUsers: 1,
+      revenue: 0,
+      lastActive: new Date().toISOString().split('T')[0],
+    };
+    setHotels([newHotel, ...hotels]);
+    setShowNewHotel(false);
+    setNewHotelForm({
+      name: '',
+      city: '',
+      contact: '',
+      phone: '',
+      rooms: '',
+      plan: 'basic',
+      startDate: new Date().toISOString().split('T')[0],
+      endDate: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    });
+  };
   const [view, setView] = useState<'list' | 'cards'>('list');
 
   const filteredHotels = hotels.filter(h => {
@@ -588,26 +636,26 @@ export default function SuperAdminPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">酒店名称 *</label>
-                    <input className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="请输入酒店名称" />
+                    <input value={newHotelForm.name} onChange={(e) => setNewHotelForm({...newHotelForm, name: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="请输入酒店名称" />
                   </div>
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">所在城市 *</label>
-                    <input className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="请输入城市" />
+                    <input value={newHotelForm.city} onChange={(e) => setNewHotelForm({...newHotelForm, city: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="请输入城市" />
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">联系人 *</label>
-                    <input className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="联系人姓名" />
+                    <input value={newHotelForm.contact} onChange={(e) => setNewHotelForm({...newHotelForm, contact: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="联系人姓名" />
                   </div>
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">联系电话 *</label>
-                    <input className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="手机号码" />
+                    <input value={newHotelForm.phone} onChange={(e) => setNewHotelForm({...newHotelForm, phone: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="手机号码" />
                   </div>
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground mb-1 block">房间数量 *</label>
-                  <input type="number" className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="请输入房间数量" />
+                  <input type="number" value={newHotelForm.rooms} onChange={(e) => setNewHotelForm({...newHotelForm, rooms: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" placeholder="请输入房间数量" />
                 </div>
                 <div>
                   <label className="text-xs text-muted-foreground mb-2 block">选择套餐 *</label>
@@ -615,11 +663,17 @@ export default function SuperAdminPage() {
                     {Object.entries(planConfig).map(([key, config]) => (
                       <div
                         key={key}
-                        className="p-3 rounded-xl border border-border/50 hover:border-brand-gold/50 cursor-pointer transition-all group"
+                        onClick={() => setNewHotelForm({...newHotelForm, plan: key as Hotel['plan']})}
+                        className={`p-3 rounded-xl border cursor-pointer transition-all group ${
+                          newHotelForm.plan === key
+                            ? 'border-brand-gold bg-brand-gold/10 ring-1 ring-brand-gold/30'
+                            : 'border-border/50 hover:border-brand-gold/50'
+                        }`}
                       >
                         <div className="flex items-center gap-2 mb-1">
                           <div className={`w-3 h-3 rounded-full ${config.color}`} />
                           <span className="text-sm font-medium text-foreground">{config.name}</span>
+                          {newHotelForm.plan === key && <CheckCircle2 className="w-4 h-4 text-brand-gold ml-auto" />}
                         </div>
                         <p className="text-xs text-muted-foreground">
                           {config.price === 0 ? '免费试用30天' : `${formatCurrency(config.price)}/年`}
@@ -632,17 +686,17 @@ export default function SuperAdminPage() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">授权开始日期 *</label>
-                    <input type="date" className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" />
+                    <input type="date" value={newHotelForm.startDate} onChange={(e) => setNewHotelForm({...newHotelForm, startDate: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" />
                   </div>
                   <div>
                     <label className="text-xs text-muted-foreground mb-1 block">授权到期日期 *</label>
-                    <input type="date" className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" />
+                    <input type="date" value={newHotelForm.endDate} onChange={(e) => setNewHotelForm({...newHotelForm, endDate: e.target.value})} className="w-full px-3 py-2 rounded-lg bg-background border border-border/50 text-sm text-foreground focus:outline-none focus:ring-1 focus:ring-brand-gold/50" />
                   </div>
                 </div>
               </div>
               <div className="p-6 border-t border-border flex items-center justify-end gap-3">
                 <Button variant="outline" onClick={() => setShowNewHotel(false)}>取消</Button>
-                <Button className="bg-gradient-to-r from-brand-gold to-amber-600 text-white hover:opacity-90" onClick={() => setShowNewHotel(false)}>
+                <Button className="bg-gradient-to-r from-brand-gold to-amber-600 text-white hover:opacity-90" onClick={handleCreateHotel}>
                   <Key className="w-4 h-4 mr-2" />
                   生成授权并开通
                 </Button>
