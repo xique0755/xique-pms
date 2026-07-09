@@ -34,6 +34,8 @@ import {
   Gift,
   ShoppingBag,
   Store,
+  FileCheck,
+  Layers,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -73,6 +75,7 @@ const navGroups: NavGroup[] = [
     items: [
       { href: '/finance', label: '财务收银', icon: Wallet },
       { href: '/reports', label: '报表中心', icon: BarChart3 },
+      { href: '/reconciliation', label: '自动对账', icon: FileCheck },
       { href: '/night-audit', label: '日结/夜审', icon: Moon },
       { href: '/data-screen', label: '数据大屏', icon: Monitor },
     ],
@@ -80,6 +83,7 @@ const navGroups: NavGroup[] = [
   {
     title: '渠道营销',
     items: [
+      { href: '/omni-channel', label: '全渠道管理', icon: Layers },
       { href: '/ota', label: 'OTA渠道', icon: Globe },
       { href: '/direct-channel', label: '直销渠道', icon: Smartphone },
       { href: '/mini-program', label: '小程序预订', icon: Store },
