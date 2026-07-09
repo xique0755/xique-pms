@@ -6,8 +6,11 @@ import {
   Clock, AlertCircle, ArrowRight, RefreshCw, Play, Pause,
   Target, DollarSign, Percent, BedDouble, BarChart3,
   ChevronRight, Activity, Wifi, WifiOff, Sparkles,
+  ExternalLink, Globe, MessageSquare, Settings, Link2, Unlink,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 
 // AI 策略推荐
 const aiStrategies = [
@@ -95,6 +98,7 @@ export default function AIMasterPage() {
   const [strategies, setStrategies] = useState(aiStrategies);
   const [autoMode, setAutoMode] = useState(true);
   const [connected, setConnected] = useState(true);
+  const [showAppPanel, setShowAppPanel] = useState(false);
 
   const executeStrategy = (id: number) => {
     setStrategies(prev => prev.map(s =>
@@ -128,6 +132,15 @@ export default function AIMasterPage() {
           </p>
         </div>
         <div className="flex items-center gap-3">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowAppPanel(!showAppPanel)}
+            className="gap-2"
+          >
+            <ExternalLink className="h-4 w-4" />
+            打开 AI 应用
+          </Button>
           <div className={cn(
             'flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium',
             connected ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'
@@ -149,6 +162,95 @@ export default function AIMasterPage() {
           </button>
         </div>
       </div>
+
+      {/* AI App Connection Panel */}
+      {showAppPanel && (
+        <Card className="border-violet-200 bg-gradient-to-r from-violet-50 via-purple-50 to-indigo-50 dark:from-violet-950/30 dark:via-purple-950/30 dark:to-indigo-950/30 animate-slideIn">
+          <CardContent className="p-6">
+            <div className="flex items-start justify-between mb-4">
+              <div className="flex items-start gap-4">
+                <div className="p-3 bg-white rounded-xl shadow-sm border border-violet-100">
+                  <Globe className="h-7 w-7 text-violet-600" />
+                </div>
+                <div>
+                  <h3 className="font-bold text-foreground text-lg">喜雀AI满房大师</h3>
+                  <p className="text-sm text-muted-foreground mt-1">
+                    独立部署在 Coze 平台的 AI 应用 · 对话式交互 · 数据看板 · 智能分析
+                  </p>
+                  <div className="flex items-center gap-4 mt-3">
+                    <div className="flex items-center gap-1.5 text-xs">
+                      <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="text-emerald-700">应用在线</span>
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Clock className="h-3 w-3" />
+                      最后同步: 刚刚
+                    </div>
+                    <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <Activity className="h-3 w-3 text-emerald-500" />
+                      数据双向同步正常
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <Button size="sm" className="gap-2 bg-violet-600 hover:bg-violet-700 text-white shadow-lg shadow-violet-500/20">
+                <MessageSquare className="h-4 w-4" />
+                进入对话
+              </Button>
+            </div>
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5 pt-5 border-t border-violet-200/50 dark:border-violet-800/50">
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground">数据同步</p>
+                <p className="text-sm font-bold text-emerald-600 mt-1">实时双向</p>
+              </div>
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground">API 状态</p>
+                <p className="text-sm font-bold text-emerald-600 mt-1">正常</p>
+              </div>
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground">今日调用</p>
+                <p className="text-sm font-bold text-foreground mt-1">1,247 次</p>
+              </div>
+              <div className="text-center">
+                <p className="text-xs text-muted-foreground">响应延迟</p>
+                <p className="text-sm font-bold text-foreground mt-1">45ms</p>
+              </div>
+            </div>
+            <div className="mt-5 pt-5 border-t border-violet-200/50 dark:border-violet-800/50">
+              <h4 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+                <Link2 className="h-4 w-4 text-violet-600" />
+                对接配置
+              </h4>
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
+                <div className="flex items-center gap-2 p-2.5 bg-white/60 rounded-lg">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <span className="text-xs">房态数据推送</span>
+                </div>
+                <div className="flex items-center gap-2 p-2.5 bg-white/60 rounded-lg">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <span className="text-xs">预订数据同步</span>
+                </div>
+                <div className="flex items-center gap-2 p-2.5 bg-white/60 rounded-lg">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <span className="text-xs">价格策略下发</span>
+                </div>
+                <div className="flex items-center gap-2 p-2.5 bg-white/60 rounded-lg">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <span className="text-xs">会员数据共享</span>
+                </div>
+                <div className="flex items-center gap-2 p-2.5 bg-white/60 rounded-lg">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <span className="text-xs">营收数据回传</span>
+                </div>
+                <div className="flex items-center gap-2 p-2.5 bg-white/60 rounded-lg">
+                  <CheckCircle2 className="h-4 w-4 text-emerald-500" />
+                  <span className="text-xs">渠道数据聚合</span>
+                </div>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Stats */}
       <div className="grid grid-cols-4 gap-4 animate-fadeIn" style={{ animationDelay: '0.1s' }}>
