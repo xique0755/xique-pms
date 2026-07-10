@@ -18,11 +18,33 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [selectedHotel, setSelectedHotel] = useState('H001');
 
+  // Get registered hotels from localStorage
+  const getRegisteredHotels = () => {
+    if (typeof window !== 'undefined') {
+      const stored = localStorage.getItem('registeredHotels');
+      if (stored) {
+        try {
+          return JSON.parse(stored);
+        } catch {
+          return [];
+        }
+      }
+    }
+    return [];
+  };
+
+  const registeredHotels = getRegisteredHotels();
+
   const hotelList = [
     { id: 'super', name: '超级管理后台', brand: '喜雀总部' },
     { id: 'H001', name: '喜雀国际酒店', brand: '深圳' },
     { id: 'H002', name: '喜雀商务酒店', brand: '广州' },
     { id: 'H003', name: '喜雀海景度假村', brand: '三亚' },
+    ...registeredHotels.map((h: { id: string; name: string; city: string }, i: number) => ({
+      id: h.id || `REG${i}`,
+      name: h.name,
+      brand: h.city || '注册酒店',
+    })),
   ];
 
   const handleLogin = async () => {
@@ -34,8 +56,12 @@ export default function LoginPage() {
 
     const isValidAccount = loginType === 'account' && account === 'admin' && password === 'xq123456';
     const isValidPhone = loginType === 'phone' && phone === '13928457233' && password === 'xq123456';
+    
+    // Check if it's a registered hotel login
+    const isRegisteredHotel = selectedHotel.startsWith('REG') || registeredHotels.some((h: { name: string }) => h.name === hotelList.find(h => h.id === selectedHotel)?.name);
+    const isValidRegisteredHotel = isRegisteredHotel && loginType === 'phone' && password.length >= 6;
 
-    if (isValidAccount || isValidPhone) {
+    if (isValidAccount || isValidPhone || isValidRegisteredHotel) {
       if (selectedHotel === 'super') {
         router.push('/super-admin');
       } else {

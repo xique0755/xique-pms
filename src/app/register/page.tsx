@@ -250,7 +250,23 @@ export default function RegisterPage() {
                       上一步
                     </Button>
                     <Button
-                      onClick={() => setStep(3)}
+                      onClick={() => {
+                        // Save registered hotel to localStorage
+                        const newHotel = {
+                          id: `REG${Date.now()}`,
+                          name: formData.hotelName,
+                          city: formData.city,
+                          contact: formData.contactName,
+                          phone: formData.phone,
+                          rooms: parseInt(formData.roomCount) || 50,
+                          plan: selectedPlan,
+                          password: formData.password,
+                        };
+                        const existing = JSON.parse(localStorage.getItem('registeredHotels') || '[]');
+                        existing.push(newHotel);
+                        localStorage.setItem('registeredHotels', JSON.stringify(existing));
+                        setStep(3);
+                      }}
                       disabled={!agreed}
                       className="bg-gradient-to-r from-[#1E40AF] to-[#D4A853] hover:opacity-90 text-white px-8"
                     >
@@ -271,16 +287,38 @@ export default function RegisterPage() {
               </div>
               <h2 className="text-3xl font-bold mb-4">注册成功！</h2>
               <p className="text-white/50 mb-8">
-                您的酒店已开通，授权码已发送至您的邮箱
+                您的酒店「{formData.hotelName}」已开通
                 <br />
-                现在可以登录系统开始使用了
+                请使用以下信息登录系统
               </p>
+              
+              {/* Login Credentials */}
+              <div className="bg-white/[0.04] border border-white/[0.08] rounded-xl p-6 max-w-md mx-auto mb-6">
+                <p className="text-sm text-white/40 mb-4">您的登录信息</p>
+                <div className="space-y-3 text-left">
+                  <div className="flex items-center justify-between bg-white/[0.04] rounded-lg px-4 py-3">
+                    <span className="text-white/60 text-sm">登录酒店</span>
+                    <span className="text-white font-bold">{formData.hotelName}</span>
+                  </div>
+                  <div className="flex items-center justify-between bg-white/[0.04] rounded-lg px-4 py-3">
+                    <span className="text-white/60 text-sm">登录手机号</span>
+                    <span className="text-white font-bold font-mono">{formData.phone || '未填写'}</span>
+                  </div>
+                  <div className="flex items-center justify-between bg-white/[0.04] rounded-lg px-4 py-3">
+                    <span className="text-white/60 text-sm">登录密码</span>
+                    <span className="text-white font-bold font-mono">{formData.password || '未设置'}</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Authorization Code */}
               <div className="bg-white/[0.04] border border-white/[0.08] rounded-xl p-6 max-w-md mx-auto mb-8">
-                <p className="text-sm text-white/40 mb-2">您的授权码</p>
+                <p className="text-sm text-white/40 mb-2">您的授权码（请妥善保管）</p>
                 <p className="text-2xl font-mono font-bold text-[#D4A853]">
                   XQ-{Math.random().toString(36).substring(2, 6).toUpperCase()}-{Math.random().toString(36).substring(2, 6).toUpperCase()}
                 </p>
               </div>
+
               <div className="flex items-center justify-center gap-4">
                 <Link href="/login">
                   <Button className="bg-gradient-to-r from-[#1E40AF] to-[#D4A853] hover:opacity-90 text-white px-8 py-6 text-lg">
