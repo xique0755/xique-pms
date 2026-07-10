@@ -37,6 +37,24 @@ import {
   FileCheck,
   Layers,
   BrainCircuit,
+  ArrowLeftRight,
+  FileText,
+  Radio,
+  MessageCircleMore,
+  UserCog,
+  Share,
+  Grid3X3,
+  Coffee,
+  Home,
+  UserCheck,
+  Star,
+  Radar,
+  Tag,
+  BookOpen,
+  Globe2,
+  Zap,
+  QrCode,
+  Code2,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -58,8 +76,13 @@ const navGroups: NavGroup[] = [
     items: [
       { href: '/', label: '运营总览', icon: LayoutDashboard },
       { href: '/rooms', label: '房态管理', icon: DoorOpen },
+      { href: '/room-availability', label: '房情表', icon: Grid3X3 },
+      { href: '/room-share', label: '房态分享', icon: Share },
       { href: '/reservations', label: '预订管理', icon: CalendarCheck },
+      { href: '/central-reservation', label: '中央预订', icon: BookOpen },
       { href: '/check-in', label: '入住/退房', icon: LogIn },
+      { href: '/shift-handover', label: '前台交接班', icon: ArrowLeftRight },
+      { href: '/whole-building', label: '包栋管理', icon: Home },
     ],
   },
   {
@@ -68,17 +91,21 @@ const navGroups: NavGroup[] = [
       { href: '/guests', label: '宾客中心', icon: Users },
       { href: '/member-center', label: '会员中心', icon: Crown },
       { href: '/housekeeping', label: '管家服务', icon: SprayCan },
+      { href: '/butler', label: '管家分配', icon: UserCheck },
       { href: '/food-beverage', label: '餐饮管理', icon: UtensilsCrossed },
+      { href: '/breakfast', label: '早餐管理', icon: Coffee },
     ],
   },
   {
     title: '财务数据',
     items: [
       { href: '/finance', label: '财务收银', icon: Wallet },
+      { href: '/invoice', label: '发票管理', icon: FileText },
       { href: '/reports', label: '报表中心', icon: BarChart3 },
       { href: '/reconciliation', label: '自动对账', icon: FileCheck },
       { href: '/night-audit', label: '日结/夜审', icon: Moon },
       { href: '/data-screen', label: '数据大屏', icon: Monitor },
+      { href: '/data-radar', label: '数据雷达', icon: Radar },
     ],
   },
   {
@@ -86,11 +113,15 @@ const navGroups: NavGroup[] = [
     items: [
       { href: '/omni-channel', label: '全渠道管理', icon: Layers },
       { href: '/ota', label: 'OTA渠道', icon: Globe },
+      { href: '/ota-connect', label: 'OTA直连', icon: Globe2 },
       { href: '/direct-channel', label: '直销渠道', icon: Smartphone },
       { href: '/mini-program', label: '小程序预订', icon: Store },
+      { href: '/douyin', label: '抖音直连', icon: Radio },
+      { href: '/xiaohongshu', label: '小红书直连', icon: Star },
       { href: '/revenue', label: '收益管理', icon: TrendingUp },
       { href: '/marketing', label: '营销管理', icon: Megaphone },
       { href: '/distribution', label: '分销系统', icon: Share2 },
+      { href: '/live-code', label: '活码获客', icon: QrCode },
     ],
   },
   {
@@ -98,6 +129,7 @@ const navGroups: NavGroup[] = [
     items: [
       { href: '/points-mall', label: '积分商城', icon: Gift },
       { href: '/hotel-shop', label: '酒店商城', icon: ShoppingBag },
+      { href: '/pre-sale', label: '预售券', icon: Tag },
     ],
   },
   {
@@ -113,7 +145,9 @@ const navGroups: NavGroup[] = [
     title: '智能硬件',
     items: [
       { href: '/smart-lock', label: '智能门锁', icon: Lock },
+      { href: '/charging', label: '智能充电桩', icon: Zap },
       { href: '/message-center', label: '消息中心', icon: MessageSquare },
+      { href: '/im-messages', label: 'IM消息聚合', icon: MessageCircleMore },
     ],
   },
   {
@@ -121,6 +155,12 @@ const navGroups: NavGroup[] = [
     items: [
       { href: '/ai-master', label: 'AI 满房大师', icon: BrainCircuit },
       { href: '/ai-assistant', label: 'AI 助手', icon: Sparkles },
+      { href: '/ai-review', label: 'AI 智能评价', icon: Star },
+      { href: '/ai-live', label: 'AI 直播/数字人', icon: Radio },
+      { href: '/scrm', label: '企微 SCRM', icon: UserCog },
+      { href: '/group-site', label: '集团微官网', icon: Globe2 },
+      { href: '/price-board', label: '电子房价牌', icon: Tag },
+      { href: '/open-platform', label: '开放平台', icon: Code2 },
       { href: '/settings', label: '系统设置', icon: Settings },
     ],
   },
