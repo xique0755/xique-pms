@@ -182,31 +182,40 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <aside
       className={cn(
-        'flex flex-col bg-sidebar text-sidebar-foreground border-r border-sidebar-border/30 transition-all duration-300 ease-out h-screen sticky top-0',
+        'flex flex-col text-sidebar-foreground transition-all duration-300 ease-out h-screen sticky top-0 relative overflow-hidden',
         collapsed ? 'w-[60px]' : 'w-[240px]'
       )}
+      style={{
+        background: 'linear-gradient(180deg, #0F1420 0%, #1A1F2E 50%, #151A28 100%)',
+        borderRight: '1px solid rgba(255, 255, 255, 0.06)',
+      }}
     >
+      {/* Ambient glow effects */}
+      <div className="absolute top-0 left-0 right-0 h-32 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(212, 168, 83, 0.06) 0%, transparent 70%)' }} />
+      <div className="absolute bottom-0 left-0 right-0 h-20 pointer-events-none" style={{ background: 'radial-gradient(ellipse at 50% 100%, rgba(59, 130, 246, 0.04) 0%, transparent 70%)' }} />
+      
       {/* Brand */}
-      <div className="flex h-[60px] items-center gap-2.5 px-4 border-b border-sidebar-border/30 shrink-0">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-primary/70 text-sidebar-accent font-bold text-sm shadow-sm">
+      <div className="flex h-[60px] items-center gap-2.5 px-4 shrink-0 relative z-10" style={{ borderBottom: '1px solid rgba(255, 255, 255, 0.06)' }}>
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-white font-bold text-sm shadow-lg" style={{ background: 'linear-gradient(135deg, #D4A853 0%, #E8C87A 100%)', boxShadow: '0 0 20px rgba(212, 168, 83, 0.3)' }}>
           喜
         </div>
         {!collapsed && (
           <div className="flex flex-col overflow-hidden">
-            <span className="text-sm font-semibold tracking-wide text-sidebar-primary truncate">喜雀 AIPMS</span>
-            <span className="text-[10px] text-sidebar-foreground/40 tracking-wider">智能酒店管理系统</span>
+            <span className="text-sm font-semibold tracking-wide truncate" style={{ color: '#D4A853' }}>喜雀 AIPMS</span>
+            <span className="text-[10px] tracking-wider" style={{ color: 'rgba(255, 255, 255, 0.4)' }}>智能酒店管理系统</span>
           </div>
         )}
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 overflow-y-auto py-2 px-2 scrollbar-thin">
+      <nav className="flex-1 overflow-y-auto py-2 px-2 scrollbar-thin relative z-10">
         {navGroups.map((group) => (
           <div key={group.title} className="mb-1">
             {!collapsed && (
               <button
                 onClick={() => toggleGroup(group.title)}
-                className="flex w-full items-center justify-between px-2 py-1.5 text-[10px] font-medium uppercase tracking-wider text-sidebar-foreground/40 hover:text-sidebar-foreground/60 transition-colors"
+                className="flex w-full items-center justify-between px-2 py-1.5 text-[10px] font-medium uppercase tracking-wider hover:text-sidebar-foreground/80 transition-colors"
+                style={{ color: 'rgba(255, 255, 255, 0.35)' }}
               >
                 {group.title}
                 <ChevronDown
@@ -228,17 +237,21 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
                       href={item.href}
                       onClick={onNavigate}
                       className={cn(
-                        'flex items-center gap-2.5 rounded-md px-2.5 py-2 text-[13px] transition-all duration-200 ease-out group relative',
+                        'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-[13px] transition-all duration-200 ease-out group relative',
                         isActive
-                          ? 'bg-sidebar-accent/10 text-sidebar-primary font-medium'
-                          : 'text-sidebar-foreground/70 hover:bg-sidebar-accent/5 hover:text-sidebar-foreground'
+                          ? 'font-medium'
+                          : 'hover:text-sidebar-foreground'
                       )}
+                      style={{
+                        color: isActive ? '#D4A853' : 'rgba(255, 255, 255, 0.6)',
+                        background: isActive ? 'rgba(212, 168, 83, 0.1)' : 'transparent',
+                      }}
                       title={collapsed ? item.label : undefined}
                     >
                       {isActive && (
-                        <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[3px] rounded-r-full bg-primary" />
+                        <span className="absolute left-0 top-1/2 -translate-y-1/2 h-5 w-[3px] rounded-r-full" style={{ background: 'linear-gradient(180deg, #D4A853 0%, #E8C87A 100%)', boxShadow: '0 0 8px rgba(212, 168, 83, 0.5)' }} />
                       )}
-                      <Icon className={cn('h-4 w-4 shrink-0', isActive && 'text-primary')} />
+                      <Icon className={cn('h-4 w-4 shrink-0 transition-colors', isActive && 'drop-shadow-[0_0_4px_rgba(212,168,83,0.5)]')} />
                       {!collapsed && <span className="truncate">{item.label}</span>}
                     </Link>
                   );
@@ -251,10 +264,15 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
       {/* Super Admin Link */}
       {!collapsed && (
-        <div className="px-3 pb-2">
+        <div className="px-3 pb-2 relative z-10">
           <Link
             href="/super-admin"
-            className="flex items-center gap-2 rounded-lg border border-brand-gold/20 bg-brand-gold/5 px-3 py-2 text-xs text-brand-gold hover:bg-brand-gold/10 transition-all"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs transition-all"
+            style={{
+              background: 'rgba(212, 168, 83, 0.08)',
+              border: '1px solid rgba(212, 168, 83, 0.2)',
+              color: '#D4A853',
+            }}
           >
             <Crown className="h-3.5 w-3.5" />
             <span>超级管理后台</span>
@@ -263,10 +281,11 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       )}
 
       {/* Collapse Toggle */}
-      <div className="flex h-10 items-center justify-center border-t border-sidebar-border/30 shrink-0">
+      <div className="flex h-10 items-center justify-center shrink-0 relative z-10" style={{ borderTop: '1px solid rgba(255, 255, 255, 0.06)' }}>
         <button
           onClick={() => setCollapsed(!collapsed)}
-          className="flex h-7 w-7 items-center justify-center rounded-md text-sidebar-foreground/50 hover:text-sidebar-foreground hover:bg-sidebar-accent/10 transition-colors"
+          className="flex h-7 w-7 items-center justify-center rounded-md transition-colors"
+          style={{ color: 'rgba(255, 255, 255, 0.4)' }}
         >
           {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
         </button>

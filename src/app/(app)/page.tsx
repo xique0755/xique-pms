@@ -103,15 +103,15 @@ export default function DashboardPage() {
       {/* Page Header */}
       <div className="flex items-center justify-between animate-fade-in">
         <div>
-          <h1 className="text-2xl font-bold text-foreground">运营总览</h1>
-          <p className="text-sm text-muted-foreground mt-1">实时掌握酒店运营全貌</p>
+          <h1 className="text-2xl font-bold" style={{ color: '#1A1F2E' }}>运营总览</h1>
+          <p className="text-sm mt-1" style={{ color: '#6B7280' }}>实时掌握酒店运营全貌</p>
         </div>
         <div className="flex items-center gap-3">
-          <Link href="/data-screen" className="flex items-center gap-1.5 text-sm text-primary hover:text-primary/80 bg-primary/5 hover:bg-primary/10 px-3 py-1.5 rounded-lg border border-primary/10 transition-colors">
+          <Link href="/data-screen" className="flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg transition-colors" style={{ color: '#D4A853', background: 'rgba(212, 168, 83, 0.08)', border: '1px solid rgba(212, 168, 83, 0.15)' }}>
             <BarChart3 className="w-3.5 h-3.5" />
             <span>数据大屏</span>
           </Link>
-          <div className="flex items-center gap-2 text-sm text-muted-foreground bg-card px-3 py-1.5 rounded-lg border border-border">
+          <div className="flex items-center gap-2 text-sm px-3 py-1.5 rounded-lg" style={{ color: '#6B7280', background: '#FFFFFF', border: '1px solid rgba(0, 0, 0, 0.06)', boxShadow: '0 1px 2px rgba(0,0,0,0.03)' }}>
             <Clock className="w-3.5 h-3.5" />
             <span>更新于 {new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' })}</span>
           </div>
@@ -170,11 +170,11 @@ export default function DashboardPage() {
 
       {/* Charts Row - Revenue + Occupancy Combined */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        <div className="lg:col-span-2 bg-card rounded-xl border border-border p-5">
+        <div className="lg:col-span-2 rounded-xl p-5" style={{ background: '#FFFFFF', border: '1px solid rgba(0, 0, 0, 0.05)', boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02)' }}>
           <div className="flex items-center justify-between mb-4">
             <div>
-              <h2 className="text-base font-semibold text-foreground">营收与入住率趋势</h2>
-              <p className="text-xs text-muted-foreground mt-0.5">近7日数据</p>
+              <h2 className="text-base font-semibold" style={{ color: '#1A1F2E' }}>营收与入住率趋势</h2>
+              <p className="text-xs mt-0.5" style={{ color: '#9CA3AF' }}>近7日数据</p>
             </div>
             <div className="flex items-center gap-4 text-xs">
               <span className="flex items-center gap-1.5">
@@ -410,9 +410,20 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="bg-gradient-to-br from-[#1A1F2E] to-[#2A2F3E] rounded-xl border border-[#D4A853]/20 p-5">
-            <div className="flex items-center gap-2 mb-3">
-              <Sparkles className="w-4 h-4 text-[#D4A853]" />
+          <div
+            className="rounded-xl p-5 relative overflow-hidden"
+            style={{
+              background: 'linear-gradient(135deg, #0F1420 0%, #1A1F2E 50%, #1E293B 100%)',
+              border: '1px solid rgba(212, 168, 83, 0.2)',
+              boxShadow: '0 4px 20px rgba(0, 0, 0, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.05)',
+            }}
+          >
+            {/* Ambient glow */}
+            <div className="absolute top-0 right-0 w-32 h-32 pointer-events-none" style={{ background: 'radial-gradient(circle, rgba(212, 168, 83, 0.1) 0%, transparent 70%)' }} />
+            <div className="flex items-center gap-2 mb-3 relative z-10">
+              <div className="w-6 h-6 rounded-md flex items-center justify-center" style={{ background: 'linear-gradient(135deg, #D4A853 0%, #E8C87A 100%)', boxShadow: '0 0 12px rgba(212, 168, 83, 0.4)' }}>
+                <Sparkles className="w-3.5 h-3.5 text-white" />
+              </div>
               <h2 className="text-sm font-semibold text-white">AI 智能洞察</h2>
             </div>
             <div className="space-y-2.5">
@@ -457,14 +468,35 @@ function StatCard({
   sparkData?: number[];
 }) {
   return (
-    <div className="bg-card rounded-xl border border-border p-5 hover:shadow-md transition-shadow duration-200">
+    <div
+      className="rounded-xl p-5 transition-all duration-200 hover:-translate-y-0.5"
+      style={{
+        background: '#FFFFFF',
+        border: '1px solid rgba(0, 0, 0, 0.05)',
+        boxShadow: '0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02)',
+      }}
+      onMouseEnter={(e) => {
+        e.currentTarget.style.boxShadow = '0 4px 16px rgba(0, 0, 0, 0.08), 0 8px 32px rgba(0, 0, 0, 0.04)';
+        e.currentTarget.style.borderColor = `${accentColor}30`;
+      }}
+      onMouseLeave={(e) => {
+        e.currentTarget.style.boxShadow = '0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02)';
+        e.currentTarget.style.borderColor = 'rgba(0, 0, 0, 0.05)';
+      }}
+    >
       <div className="flex items-start justify-between">
         <div className="flex flex-col gap-1">
-          <span className="text-xs text-muted-foreground">{title}</span>
-          <span className="text-2xl font-bold text-foreground tabular-nums">{value}</span>
-          <span className="text-xs text-muted-foreground">{subtitle}</span>
+          <span className="text-xs" style={{ color: '#6B7280' }}>{title}</span>
+          <span className="text-2xl font-bold tabular-nums" style={{ color: '#1A1F2E' }}>{value}</span>
+          <span className="text-xs" style={{ color: '#9CA3AF' }}>{subtitle}</span>
         </div>
-        <div className="w-10 h-10 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${accentColor}15` }}>
+        <div
+          className="w-10 h-10 rounded-lg flex items-center justify-center"
+          style={{
+            background: `linear-gradient(135deg, ${accentColor}15 0%, ${accentColor}08 100%)`,
+            border: `1px solid ${accentColor}20`,
+          }}
+        >
           <Icon className="w-5 h-5" style={{ color: accentColor }} />
         </div>
       </div>
