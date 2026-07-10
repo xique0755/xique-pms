@@ -55,6 +55,7 @@ import {
   Zap,
   QrCode,
   Code2,
+  Shield,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -153,12 +154,15 @@ const navGroups: NavGroup[] = [
   {
     title: 'AI 产品矩阵',
     items: [
+      { href: '/ai-workbench', label: 'AI 工作台', icon: Sparkles },
+      { href: '/ai-browser', label: 'AI 浏览器', icon: Globe2 },
       { href: '/ai-master', label: 'AI 满房大师', icon: BrainCircuit },
-      { href: '/ai-assistant', label: 'AI 助手', icon: Sparkles },
+      { href: '/ai-assistant', label: 'AI 助手', icon: MessageSquare },
       { href: '/ai-review', label: 'AI 智能评价', icon: Star },
       { href: '/ai-live', label: 'AI 直播/数字人', icon: Radio },
+      { href: '/ai-security', label: 'AI 安全与权限', icon: Shield },
       { href: '/scrm', label: '企微 SCRM', icon: UserCog },
-      { href: '/group-site', label: '集团微官网', icon: Globe2 },
+      { href: '/group-site', label: '集团微官网', icon: Globe },
       { href: '/price-board', label: '电子房价牌', icon: Tag },
       { href: '/open-platform', label: '开放平台', icon: Code2 },
       { href: '/settings', label: '系统设置', icon: Settings },
