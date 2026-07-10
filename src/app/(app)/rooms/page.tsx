@@ -379,18 +379,69 @@ export default function RoomsPage() {
 
               <div className="pt-4 space-y-2">
                 {selectedRoom.status === 'available' && (
-                  <button className="w-full py-2.5 rounded-lg bg-[#D4A853] text-white text-sm font-medium hover:bg-[#C49B48] transition-colors">
+                  <button
+                    onClick={() => {
+                      setRooms(prev => prev.map(r => r.id === selectedRoom.id ? { ...r, status: 'occupied' as RoomStatus, guest: '散客', checkIn: new Date().toISOString().split('T')[0], checkOut: new Date(Date.now() + 86400000).toISOString().split('T')[0] } : r));
+                      setSelectedRoom(prev => prev ? { ...prev, status: 'occupied' as RoomStatus, guest: '散客', checkIn: new Date().toISOString().split('T')[0], checkOut: new Date(Date.now() + 86400000).toISOString().split('T')[0] } : null);
+                    }}
+                    className="w-full py-2.5 rounded-lg bg-[#D4A853] text-white text-sm font-medium hover:bg-[#C49B48] transition-colors"
+                  >
                     办理入住
                   </button>
                 )}
+                {selectedRoom.status === 'reserved' && (
+                  <button
+                    onClick={() => {
+                      setRooms(prev => prev.map(r => r.id === selectedRoom.id ? { ...r, status: 'occupied' as RoomStatus } : r));
+                      setSelectedRoom(prev => prev ? { ...prev, status: 'occupied' as RoomStatus } : null);
+                    }}
+                    className="w-full py-2.5 rounded-lg bg-violet-500 text-white text-sm font-medium hover:bg-violet-600 transition-colors"
+                  >
+                    确认入住
+                  </button>
+                )}
                 {selectedRoom.status === 'cleaning' && (
-                  <button className="w-full py-2.5 rounded-lg bg-blue-500 text-white text-sm font-medium hover:bg-blue-600 transition-colors">
+                  <button
+                    onClick={() => {
+                      setRooms(prev => prev.map(r => r.id === selectedRoom.id ? { ...r, status: 'available' as RoomStatus, guest: undefined, checkIn: undefined, checkOut: undefined } : r));
+                      setSelectedRoom(prev => prev ? { ...prev, status: 'available' as RoomStatus, guest: undefined, checkIn: undefined, checkOut: undefined } : null);
+                    }}
+                    className="w-full py-2.5 rounded-lg bg-blue-500 text-white text-sm font-medium hover:bg-blue-600 transition-colors"
+                  >
                     标记清洁完成
                   </button>
                 )}
                 {selectedRoom.status === 'occupied' && (
-                  <button className="w-full py-2.5 rounded-lg bg-emerald-500 text-white text-sm font-medium hover:bg-emerald-600 transition-colors">
+                  <button
+                    onClick={() => {
+                      setRooms(prev => prev.map(r => r.id === selectedRoom.id ? { ...r, status: 'cleaning' as RoomStatus, guest: undefined, checkIn: undefined, checkOut: undefined } : r));
+                      setSelectedRoom(prev => prev ? { ...prev, status: 'cleaning' as RoomStatus, guest: undefined, checkIn: undefined, checkOut: undefined } : null);
+                    }}
+                    className="w-full py-2.5 rounded-lg bg-emerald-500 text-white text-sm font-medium hover:bg-emerald-600 transition-colors"
+                  >
                     办理退房
+                  </button>
+                )}
+                {selectedRoom.status === 'maintenance' && (
+                  <button
+                    onClick={() => {
+                      setRooms(prev => prev.map(r => r.id === selectedRoom.id ? { ...r, status: 'available' as RoomStatus } : r));
+                      setSelectedRoom(prev => prev ? { ...prev, status: 'available' as RoomStatus } : null);
+                    }}
+                    className="w-full py-2.5 rounded-lg bg-green-500 text-white text-sm font-medium hover:bg-green-600 transition-colors"
+                  >
+                    维修完成，恢复可售
+                  </button>
+                )}
+                {(selectedRoom.status === 'available' || selectedRoom.status === 'cleaning') && (
+                  <button
+                    onClick={() => {
+                      setRooms(prev => prev.map(r => r.id === selectedRoom.id ? { ...r, status: 'maintenance' as RoomStatus } : r));
+                      setSelectedRoom(prev => prev ? { ...prev, status: 'maintenance' as RoomStatus } : null);
+                    }}
+                    className="w-full py-2.5 rounded-lg border border-red-200 text-red-500 text-sm font-medium hover:bg-red-50 transition-colors"
+                  >
+                    报修
                   </button>
                 )}
                 <button className="w-full py-2.5 rounded-lg border border-border text-sm text-foreground hover:bg-secondary transition-colors">
