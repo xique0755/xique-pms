@@ -17,6 +17,8 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [selectedHotel, setSelectedHotel] = useState('H001');
+  const [hotelSearch, setHotelSearch] = useState('');
+  const [showHotelDropdown, setShowHotelDropdown] = useState(false);
 
   // Get registered hotels from localStorage
   const getRegisteredHotels = () => {
@@ -46,6 +48,18 @@ export default function LoginPage() {
       brand: h.city || '注册酒店',
     })),
   ];
+
+  // Filter hotels based on search input
+  const filteredHotels = hotelSearch
+    ? hotelList.filter(h => 
+        h.name.includes(hotelSearch) || 
+        h.brand.includes(hotelSearch) || 
+        `${h.name}·${h.brand}`.includes(hotelSearch)
+      )
+    : hotelList;
+
+  const selectedHotelObj = hotelList.find(h => h.id === selectedHotel);
+  const selectedHotelLabel = selectedHotelObj ? `${selectedHotelObj.name} · ${selectedHotelObj.brand}` : hotelSearch;
 
   const handleLogin = async () => {
     setLoading(true);
@@ -116,20 +130,81 @@ export default function LoginPage() {
         {/* Login form card */}
         <Card className="bg-white/[0.04] backdrop-blur-xl border border-white/[0.08] shadow-2xl">
           <CardContent className="p-8">
-            {/* Hotel selector */}
+            {/* Hotel selector - supports both selection and manual input */}
             <div className="relative mb-4">
-              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B]" />
-              <select
-                value={selectedHotel}
-                onChange={(e) => setSelectedHotel(e.target.value)}
-                className="w-full pl-10 pr-4 py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-white text-sm appearance-none cursor-pointer focus:outline-none focus:border-[#D4A853]/40 focus:ring-1 focus:ring-[#D4A853]/10"
+              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#64748B] z-10" />
+              <input
+                type="text"
+                placeholder="输入或选择酒店名称"
+                value={showHotelDropdown ? hotelSearch : selectedHotelLabel}
+                onChange={(e) => {
+                  setHotelSearch(e.target.value);
+                  setShowHotelDropdown(true);
+                  setSelectedHotel('');
+                }}
+                onFocus={() => {
+                  setShowHotelDropdown(true);
+                  setHotelSearch('');
+                }}
+                onBlur={() => {
+                  // Delay to allow click on dropdown item
+                  setTimeout(() => setShowHotelDropdown(false), 200);
+                }}
+                className="w-full pl-10 pr-10 py-2.5 rounded-lg bg-white/[0.06] border border-white/[0.08] text-white text-sm placeholder:text-[#64748B] focus:outline-none focus:border-[#D4A853]/40 focus:ring-1 focus:ring-[#D4A853]/10"
+              />
+              <button
+                type="button"
+                onClick={() => {
+                  setShowHotelDropdown(!showHotelDropdown);
+                  if (!showHotelDropdown) setHotelSearch('');
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-white transition-colors"
               >
-                {hotelList.map((hotel) => (
-                  <option key={hotel.id} value={hotel.id} className="bg-[#1a1f2e] text-white">
-                    {hotel.name} · {hotel.brand}
-                  </option>
-                ))}
-              </select>
+                <svg className={`w-4 h-4 transition-transform ${showHotelDropdown ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+
+              {/* Dropdown list */}
+              {showHotelDropdown && (
+                <div className="absolute z-50 w-full mt-1 py-1 bg-[#1a1f2e] border border-white/[0.1] rounded-lg shadow-2xl max-h-60 overflow-y-auto">
+                  {filteredHotels.length > 0 ? (
+                    filteredHotels.map((hotel) => (
+                      <button
+                        key={hotel.id}
+                        type="button"
+                        onClick={() => {
+                          setSelectedHotel(hotel.id);
+                          setHotelSearch('');
+                          setShowHotelDropdown(false);
+                        }}
+                        className={`w-full px-4 py-2.5 text-left text-sm hover:bg-white/[0.06] transition-colors flex items-center justify-between ${
+                          selectedHotel === hotel.id ? 'text-[#D4A853]' : 'text-white'
+                        }`}
+                      >
+                        <span>{hotel.name}</span>
+                        <span className="text-[#64748B] text-xs">{hotel.brand}</span>
+                      </button>
+                    ))
+                  ) : (
+                    <div className="px-4 py-3 text-sm text-[#64748B] text-center">
+                      未找到匹配酒店，将使用输入的名称
+                    </div>
+                  )}
+                  {hotelSearch && !hotelList.some(h => h.name === hotelSearch) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedHotel(`custom_${Date.now()}`);
+                        setShowHotelDropdown(false);
+                      }}
+                      className="w-full px-4 py-2.5 text-left text-sm text-[#D4A853] hover:bg-white/[0.06] transition-colors border-t border-white/[0.06]"
+                    >
+                      + 使用「{hotelSearch}」
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
 
             {/* Login type tabs */}
