@@ -7,6 +7,7 @@ import {
   Target, DollarSign, Percent, BedDouble, BarChart3,
   ChevronRight, Activity, Wifi, WifiOff, Sparkles,
   ExternalLink, Globe, MessageSquare, Settings, Link2, Unlink,
+  Send, X, Bot, User,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -99,6 +100,11 @@ export default function AIMasterPage() {
   const [autoMode, setAutoMode] = useState(true);
   const [connected, setConnected] = useState(true);
   const [showAppPanel, setShowAppPanel] = useState(false);
+  const [showChat, setShowChat] = useState(false);
+  const [chatInput, setChatInput] = useState('');
+  const [chatMessages, setChatMessages] = useState<Array<{ role: 'user' | 'ai'; content: string; time: string }>>([
+    { role: 'ai', content: '您好！我是喜雀AI满房大师。我已连接您的酒店数据，可以帮您：\n\n1. 分析今日房态和定价策略\n2. 优化OTA渠道分配\n3. 预测未来7天入住率\n4. 生成收益优化方案\n\n请问有什么需要我帮您分析的？', time: '16:20' },
+  ]);
 
   const executeStrategy = (id: number) => {
     setStrategies(prev => prev.map(s =>
@@ -108,6 +114,38 @@ export default function AIMasterPage() {
 
   const executeAll = () => {
     setStrategies(prev => prev.map(s => ({ ...s, status: 'executed' })));
+  };
+
+  const sendChatMessage = () => {
+    if (!chatInput.trim()) return;
+    const now = new Date();
+    const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+    const userMsg = { role: 'user' as const, content: chatInput, time: timeStr };
+    setChatMessages(prev => [...prev, userMsg]);
+    setChatInput('');
+
+    // Simulate AI response
+    setTimeout(() => {
+      const responses: Record<string, string> = {
+        '入住率': '根据实时数据分析：\n\n**今日入住率：87.5%**\n- 标准大床房：92%（接近满房）\n- 豪华大床房：85%\n- 山景套房：78%（可提升空间）\n- 总统套房：60%\n\n建议：山景套房可在OTA渠道降价10%提升曝光，总统套房可推出周末套餐吸引本地客群。',
+        '定价': '**智能定价建议：**\n\n1. 本周末（7月12-13日）预计满房，建议上浮15%\n2. 携程渠道当前价格偏低，建议上调¥30\n3. 美团渠道竞争力强，维持当前价格\n4. 直销渠道可推出会员专享价，提升直销占比\n\n预计调整后可增收约 ¥2,800/天。',
+        '渠道': '**渠道优化建议：**\n\n| 渠道 | 当前占比 | 建议调整 |\n|------|---------|----------|\n| 携程 | 35% | 降至30% |\n| 美团 | 25% | 维持25% |\n| 直销 | 20% | 提升至30% |\n| 飞猪 | 15% | 维持10% |\n\n重点：提升直销占比可降低佣金成本约 ¥5,000/月。',
+        '预测': '**未来7天入住率预测：**\n\n- 7/11（周五）：85% → 预计92%\n- 7/12（周六）：90% → 预计98%（满房概率高）\n- 7/13（周日）：75% → 预计80%\n- 7/14（周一）：60% → 预计65%\n- 7/15（周二）：55% → 预计62%\n- 7/16（周三）：58% → 预计63%\n- 7/17（周四）：70% → 预计78%\n\n周末需求旺盛，建议提前关闭低价渠道，保留高价房量。',
+      };
+
+      let response = '收到您的问题，我来为您分析。\n\n基于当前酒店运营数据，我的建议如下：\n\n1. 当前整体入住率87.5%，处于健康水平\n2. 建议关注周末定价策略，可适当上浮\n3. 直销渠道占比有提升空间\n\n需要我针对某个方面详细分析吗？';
+
+      for (const [key, val] of Object.entries(responses)) {
+        if (chatInput.includes(key)) {
+          response = val;
+          break;
+        }
+      }
+
+      const now2 = new Date();
+      const timeStr2 = `${now2.getHours().toString().padStart(2, '0')}:${now2.getMinutes().toString().padStart(2, '0')}`;
+      setChatMessages(prev => [...prev, { role: 'ai', content: response, time: timeStr2 }]);
+    }, 800);
   };
 
   const pendingCount = strategies.filter(s => s.status === 'pending').length;
@@ -193,7 +231,7 @@ export default function AIMasterPage() {
                   </div>
                 </div>
               </div>
-              <Button size="sm" className="gap-2 bg-violet-600 hover:bg-violet-700 text-white shadow-lg shadow-violet-500/20">
+              <Button size="sm" onClick={() => setShowChat(true)} className="gap-2 bg-violet-600 hover:bg-violet-700 text-white shadow-lg shadow-violet-500/20">
                 <MessageSquare className="h-4 w-4" />
                 进入对话
               </Button>
@@ -460,6 +498,92 @@ export default function AIMasterPage() {
           </div>
         </div>
       </div>
+
+      {/* AI Chat Modal */}
+      {showChat && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm animate-fadeIn">
+          <div className="w-full max-w-2xl h-[70vh] bg-card rounded-2xl shadow-2xl border border-border/50 flex flex-col overflow-hidden">
+            {/* Chat Header */}
+            <div className="flex items-center justify-between px-6 py-4 border-b border-border/50 bg-gradient-to-r from-violet-50 to-purple-50 dark:from-violet-950/30 dark:to-purple-950/30">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-gradient-to-br from-violet-500 to-purple-600 rounded-xl text-white">
+                  <Bot className="h-5 w-5" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-foreground">AI 满房大师</h3>
+                  <p className="text-xs text-emerald-600 flex items-center gap-1">
+                    <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                    在线 · 已连接酒店数据
+                  </p>
+                </div>
+              </div>
+              <button onClick={() => setShowChat(false)} className="p-2 hover:bg-white/50 dark:hover:bg-white/10 rounded-lg transition-colors">
+                <X className="h-5 w-5 text-muted-foreground" />
+              </button>
+            </div>
+
+            {/* Chat Messages */}
+            <div className="flex-1 overflow-y-auto p-6 space-y-4">
+              {chatMessages.map((msg, i) => (
+                <div key={i} className={cn('flex gap-3', msg.role === 'user' ? 'flex-row-reverse' : '')}>
+                  <div className={cn(
+                    'w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0',
+                    msg.role === 'ai' ? 'bg-violet-100 text-violet-600' : 'bg-blue-100 text-blue-600'
+                  )}>
+                    {msg.role === 'ai' ? <Bot className="h-4 w-4" /> : <User className="h-4 w-4" />}
+                  </div>
+                  <div className={cn(
+                    'max-w-[80%] rounded-2xl px-4 py-3 text-sm whitespace-pre-wrap',
+                    msg.role === 'ai'
+                      ? 'bg-muted text-foreground rounded-tl-sm'
+                      : 'bg-violet-600 text-white rounded-tr-sm'
+                  )}>
+                    {msg.content}
+                    <p className={cn(
+                      'text-[10px] mt-1',
+                      msg.role === 'ai' ? 'text-muted-foreground' : 'text-violet-200'
+                    )}>{msg.time}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Quick Questions */}
+            <div className="px-6 pb-2 flex flex-wrap gap-2">
+              {['今日入住率', '定价建议', '渠道优化', '未来7天预测'].map(q => (
+                <button
+                  key={q}
+                  onClick={() => { setChatInput(q); }}
+                  className="px-3 py-1.5 text-xs bg-violet-50 text-violet-700 rounded-full hover:bg-violet-100 transition-colors"
+                >
+                  {q}
+                </button>
+              ))}
+            </div>
+
+            {/* Chat Input */}
+            <div className="px-6 py-4 border-t border-border/50">
+              <div className="flex items-center gap-3">
+                <input
+                  type="text"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyDown={(e) => e.key === 'Enter' && sendChatMessage()}
+                  placeholder="输入您的问题，如：今天入住率怎么样？"
+                  className="flex-1 px-4 py-2.5 bg-muted rounded-xl text-sm text-foreground placeholder:text-muted-foreground outline-none focus:ring-2 focus:ring-violet-500/30"
+                />
+                <button
+                  onClick={sendChatMessage}
+                  disabled={!chatInput.trim()}
+                  className="p-2.5 bg-violet-600 text-white rounded-xl hover:bg-violet-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                >
+                  <Send className="h-5 w-5" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
