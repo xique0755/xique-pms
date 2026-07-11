@@ -56,6 +56,7 @@ import {
   QrCode,
   Code2,
   Shield,
+  ShieldCheck,
   Hotel,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -169,6 +170,7 @@ const navGroups: NavGroup[] = [
       { href: '/price-board', label: '电子房价牌', icon: Tag },
       { href: '/open-platform', label: '开放平台', icon: Code2 },
       { href: '/hotel-onboarding', label: '酒店开通', icon: Hotel },
+      { href: '/security-dashboard', label: '安全监控中心', icon: ShieldCheck },
       { href: '/settings', label: '系统设置', icon: Settings },
     ],
   },
