@@ -1,6 +1,7 @@
-// AI 模型聚合网关 - 统一调度多模型 + 算力计费
+// AI 模型聚合网关 - 统一调度多模型 + 算力计费（真实 LLM 调用）
 
 import { consumeCredits, FEATURE_COST } from './credit-service';
+import { LLMClient, Config } from 'coze-coding-dev-sdk';
 
 // 模型配置
 export interface ModelConfig {
@@ -85,109 +86,57 @@ function selectModel(feature: string, specifiedModel?: string): ModelConfig {
   return MODEL_CONFIGS[0];
 }
 
-// 模拟 AI 响应（生产环境替换为真实 API 调用）
-async function callModel(model: ModelConfig, prompt: string, _options?: {
+// 模型 ID 映射（内部模型名 -> SDK 模型名）
+const MODEL_ID_MAP: Record<string, string> = {
+  doubao: 'doubao-seed-2-0-mini-260215',
+  deepseek: 'deepseek-v3-2-251201',
+  qwen: 'doubao-seed-2-0-lite-260215',
+  kimi: 'kimi-k2-5-260127',
+};
+
+// 酒店 AI 系统提示词
+const HOTEL_SYSTEM_PROMPT = `你是喜雀AIPMS智能酒店管理系统的AI助手。你的职责是帮助酒店管理者分析运营数据、提供定价建议、生成营销内容、回复客人评价等。
+
+回答要求：
+1. 基于酒店行业专业知识回答
+2. 数据要具体、可操作
+3. 使用中文回答
+4. 格式清晰，善用表格和列表
+5. 给出明确的建议和行动项`;
+
+// 调用真实 AI 模型
+async function callModel(model: ModelConfig, prompt: string, options?: {
   temperature?: number;
   maxTokens?: number;
 }): Promise<{ content: string; promptTokens: number; completionTokens: number }> {
-  // 模拟 API 延迟
-  await new Promise(resolve => setTimeout(resolve, 500 + Math.random() * 1500));
+  const config = new Config();
+  const client = new LLMClient(config);
 
-  const promptTokens = Math.floor(prompt.length * 1.5);
-  const completionTokens = Math.floor(200 + Math.random() * 800);
+  const sdkModelId = MODEL_ID_MAP[model.id] || 'doubao-seed-2-0-mini-260215';
 
-  // 根据功能类型生成模拟响应
-  let content = '';
+  const messages: Array<{ role: "system" | "user" | "assistant"; content: string }> = [
+    { role: 'system' as const, content: HOTEL_SYSTEM_PROMPT },
+    { role: 'user' as const, content: prompt },
+  ];
 
-  if (prompt.includes('日报') || prompt.includes('经营')) {
-    content = `## 今日经营日报摘要
+  try {
+    const response = await client.invoke(messages, {
+      model: sdkModelId,
+      temperature: options?.temperature ?? 0.7,
+    });
 
-### 核心指标
-- **入住率**: 78.5%（较昨日 +3.2%）
-- **平均房价 (ADR)**: ¥658（较昨日 +¥22）
-- **每间可用房收入 (RevPAR)**: ¥516.53
-- **总营收**: ¥52,380（较昨日 +8.5%）
+    const promptTokens = Math.floor(prompt.length * 1.5);
+    const completionTokens = Math.floor(response.content.length * 1.2);
 
-### 房态概况
-- 总房间数: 120间
-- 已入住: 94间 | 空闲: 15间 | 待清洁: 8间 | 维修: 3间
-- 今日预抵: 18间 | 今日预离: 22间
-
-### 渠道分布
-- OTA渠道: 52%（携程28%，美团15%，其他9%）
-- 直销渠道: 35%（小程序18%，前台17%）
-- 协议客户: 13%
-
-### AI 建议
-1. 周末预计入住率将达92%，建议适当上调房价10-15%
-2. 携程评分近期下降至4.6，建议重点关注差评回复
-3. 下周三有大型会议，建议提前锁定团队房`;
-  } else if (prompt.includes('定价') || prompt.includes('价格')) {
-    content = `## 智能定价建议
-
-基于历史数据、竞品分析和需求预测，建议如下调整：
-
-| 房型 | 当前价 | 建议价 | 调整幅度 | 预期收益变化 |
-|------|--------|--------|---------|------------|
-| 标准大床房 | ¥458 | ¥488 | +6.5% | +¥1,440/天 |
-| 豪华大床房 | ¥658 | ¥698 | +6.1% | +¥1,600/天 |
-| 山景套房 | ¥880 | ¥928 | +5.5% | +¥960/天 |
-| 总统套房 | ¥2,880 | ¥3,180 | +10.4% | +¥600/天 |
-
-### 定价依据
-1. **需求弹性**: 本周末预订率已达72%，属于高需求时段
-2. **竞品对标**: 周边同档次酒店周末均价上浮8-12%
-3. **历史趋势**: 近4周同期入住率均超过75%
-
-### 风险提示
-- 如连续3天入住率低于60%，建议回调价格`;
-  } else if (prompt.includes('评价') || prompt.includes('回复')) {
-    content = `## AI 评价回复建议
-
-**客人评价**: "房间很干净，早餐品种丰富，就是隔音不太好，晚上有点吵。"
-
-**推荐回复**:
-
-> 尊敬的宾客，感谢您选择入住并分享宝贵体验！很高兴您对房间卫生和早餐品种的认可，这是我们团队一直以来的坚持。关于您提到的隔音问题，我们已安排工程部门进行排查和优化，同时前台备有耳塞可供借用。期待您下次光临，我们一定给您更完美的入住体验！
-
-**回复策略**: 先感谢肯定 → 正面回应问题 → 说明改进措施 → 表达期待`;
-  } else if (prompt.includes('小红书') || prompt.includes('笔记')) {
-    content = `## 小红书种草笔记
-
-**标题**: 这家酒店美到失语！落地窗看日落绝了🌅
-
-**正文**:
-姐妹们！！这家酒店我真的要吹爆！
-
-📍位置：市中心但超安静，步行5分钟到商圈
-🏨房间：落地窗正对江景，日落时分美哭了
-🛏️床品：80支长绒棉，睡感绝绝子
-🍳早餐：品种超多，现做松饼必吃！
-
-💰人均500+，性价比绝了
-📸拍照点：大堂旋转楼梯、顶楼无边泳池、房间落地窗
-
-⚠️Tips：
-1. 提前预约高楼层江景房
-2. 顶楼泳池日落时段最美
-3. 早餐7:30去人最少
-
-#酒店推荐 #度假 #周末去哪儿 #网红酒店`;
-  } else {
-    content = `收到您的问题，我来为您分析：
-
-"${prompt.slice(0, 50)}${prompt.length > 50 ? '...' : ''}"
-
-基于当前酒店运营数据，我的建议如下：
-
-1. **核心指标正常**：入住率、ADR、RevPAR 均在健康区间
-2. **关注点**：建议关注近期OTA渠道评分变化
-3. **优化建议**：可以通过调整价格策略和渠道分配来提升收益
-
-如需更详细的分析，请告诉我具体关注的方面。`;
+    return {
+      content: response.content,
+      promptTokens,
+      completionTokens,
+    };
+  } catch (error) {
+    console.error(`AI model call failed (${model.id}):`, error);
+    throw new Error(`模型 ${model.name} 调用失败: ${error instanceof Error ? error.message : '未知错误'}`);
   }
-
-  return { content, promptTokens, completionTokens };
 }
 
 // 主入口：调用 AI 模型 + 计费
