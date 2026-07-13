@@ -59,6 +59,7 @@ import {
   ShieldCheck,
   Hotel,
   Headphones,
+  CreditCard,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useState } from 'react';
@@ -104,6 +105,7 @@ const navGroups: NavGroup[] = [
     title: '财务数据',
     items: [
       { href: '/finance', label: '财务收银', icon: Wallet },
+      { href: '/payment-gateway', label: '支付网关', icon: CreditCard },
       { href: '/invoice', label: '发票管理', icon: FileText },
       { href: '/reports', label: '报表中心', icon: BarChart3 },
       { href: '/reconciliation', label: '自动对账', icon: FileCheck },
