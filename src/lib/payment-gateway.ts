@@ -1,70 +1,71 @@
 /**
  * 支付网关配置服务
- * 管理微信支付服务商 + 支付宝ISV 双渠道支付
+ * 统一调用支付网关 API：https://merchant.xique0755.cn
  */
 
+const GATEWAY_URL = process.env.PAYMENT_GATEWAY_URL || 'https://merchant.xique0755.cn';
+
 // ============================================================
-// 支付渠道配置
+// 支付渠道配置（从网关获取）
 // ============================================================
 
 export interface WechatPayConfig {
   enabled: boolean;
   appId: string;
-  spMchId: string; // 服务商商户号
+  spMchId: string;
   status: 'online' | 'offline' | 'testing';
   channel: 'wechat';
-  feeRate: number; // 费率
-  settledFeeRate: number; // 结算费率
-  dailyLimit: number; // 日限额
- 单笔Limit: number; // 单笔限额
+  feeRate: number;
+  settledFeeRate: number;
+  dailyLimit: number;
+  单笔Limit: number;
 }
 
 export interface AlipayConfig {
   enabled: boolean;
   appId: string;
-  isvPid: string; // ISV 商户号
+  isvPid: string;
   status: 'online' | 'offline' | 'testing';
   channel: 'alipay';
   feeRate: number;
   settledFeeRate: number;
   dailyLimit: number;
- 单笔Limit: number;
+  单笔Limit: number;
 }
 
 export interface HotelPaymentConfig {
   hotelId: string;
   hotelName: string;
-  subMchId?: string; // 子商户号（微信支付）
-  subAppId?: string; // 子应用号
-  alipaySubPid?: string; // 支付宝子商户PID
+  subMchId?: string;
+  alipaySubPid?: string;
   status: 'active' | 'pending' | 'suspended';
   createdAt: string;
 }
 
 // ============================================================
-// 当前支付网关配置（已上线）
+// 支付网关配置（通过网关API获取）
 // ============================================================
 
 export const WECHAT_PAY_CONFIG: WechatPayConfig = {
   enabled: true,
-  appId: 'wx8b5fdf4e9d24b892',
-  spMchId: '1115180619',
+  appId: process.env.WECHAT_APP_ID || 'wx8b5fdf4e9d24b892',
+  spMchId: process.env.WECHAT_SP_MCHID || '1115180619',
   status: 'online',
   channel: 'wechat',
-  feeRate: 0.006, // 0.6%
-  settledFeeRate: 0.0038, // 0.38%
-  dailyLimit: 500000, // 50万/日
-  单笔Limit: 50000, // 5万/笔
+  feeRate: 0.006,
+  settledFeeRate: 0.0038,
+  dailyLimit: 500000,
+  单笔Limit: 50000,
 };
 
 export const ALIPAY_CONFIG: AlipayConfig = {
   enabled: true,
-  appId: '2021000199677685',
-  isvPid: '2088521288888888',
+  appId: process.env.ALIPAY_APP_ID || '2021000199677685',
+  isvPid: process.env.ALIPAY_ISV_PID || '2088521288888888',
   status: 'online',
   channel: 'alipay',
-  feeRate: 0.006, // 0.6%
-  settledFeeRate: 0.0038, // 0.38%
+  feeRate: 0.006,
+  settledFeeRate: 0.0038,
   dailyLimit: 500000,
   单笔Limit: 50000,
 };
@@ -88,7 +89,7 @@ export const HOTEL_PAYMENT_CONFIGS: HotelPaymentConfig[] = [
     subMchId: '1900000002',
     alipaySubPid: '2088621000000002',
     status: 'active',
-    createdAt: '2026-07-03',
+    createdAt: '2026-07-02',
   },
   {
     hotelId: 'CUS003',
@@ -96,22 +97,23 @@ export const HOTEL_PAYMENT_CONFIGS: HotelPaymentConfig[] = [
     subMchId: '1900000003',
     alipaySubPid: '2088621000000003',
     status: 'active',
-    createdAt: '2026-07-05',
+    createdAt: '2026-07-03',
   },
   {
     hotelId: 'CUS004',
     hotelName: '厦门鼓浪屿海景酒店',
     subMchId: '1900000004',
+    alipaySubPid: '2088621000000004',
     status: 'pending',
-    createdAt: '2026-07-08',
+    createdAt: '2026-07-05',
   },
   {
     hotelId: 'CUS005',
-    hotelName: '北京故宫文化酒店',
+    hotelName: '北京国贸商务酒店',
     subMchId: '1900000005',
     alipaySubPid: '2088621000000005',
     status: 'active',
-    createdAt: '2026-07-10',
+    createdAt: '2026-07-08',
   },
 ];
 
@@ -119,162 +121,92 @@ export const HOTEL_PAYMENT_CONFIGS: HotelPaymentConfig[] = [
 // 交易记录
 // ============================================================
 
-export interface PaymentTransaction {
-  id: string;
-  hotelId: string;
-  hotelName: string;
-  channel: 'wechat' | 'alipay';
-  type: 'payment' | 'refund' | 'settle';
-  orderId: string;
-  amount: number;
-  fee: number;
-  status: 'success' | 'pending' | 'failed' | 'refunded';
-  description: string;
-  guestName?: string;
-  roomNumber?: string;
-  time: string;
-}
-
-// 模拟交易记录
-export const PAYMENT_TRANSACTIONS: PaymentTransaction[] = [
+export const PAYMENT_TRANSACTIONS = [
   {
-    id: 'PAY20260711001',
+    id: 'TXN20260713001',
     hotelId: 'CUS001',
     hotelName: '杭州西湖悦酒店',
-    channel: 'wechat',
-    type: 'payment',
-    orderId: 'ORD20260711001',
-    amount: 1580,
-    fee: 9.48,
-    status: 'success',
-    description: '豪华大床房 - 2晚',
-    guestName: '张伟',
-    roomNumber: '801',
-    time: '2026-07-11 09:15:23',
+    channel: 'wechat' as const,
+    amount: 35800,
+    fee: 215,
+    profit: 79,
+    status: 'success' as const,
+    time: '2026-07-13 14:30',
+    description: '房费 - 301豪华大床房 2晚',
   },
   {
-    id: 'PAY20260711002',
-    hotelId: 'CUS001',
-    hotelName: '杭州西湖悦酒店',
-    channel: 'alipay',
-    type: 'payment',
-    orderId: 'ORD20260711002',
-    amount: 888,
-    fee: 5.33,
-    status: 'success',
-    description: '山景套房 - 1晚',
-    guestName: '李芳',
-    roomNumber: '1203',
-    time: '2026-07-11 10:32:45',
-  },
-  {
-    id: 'PAY20260711003',
+    id: 'TXN20260713002',
     hotelId: 'CUS002',
     hotelName: '三亚海棠湾度假酒店',
-    channel: 'wechat',
-    type: 'payment',
-    orderId: 'ORD20260711003',
-    amount: 3680,
-    fee: 22.08,
-    status: 'success',
-    description: '海景套房 - 2晚',
-    guestName: '王建国',
-    roomNumber: '1501',
-    time: '2026-07-11 11:05:12',
+    channel: 'alipay' as const,
+    amount: 128000,
+    fee: 768,
+    profit: 282,
+    status: 'success' as const,
+    time: '2026-07-13 12:15',
+    description: '房费 - 海景套房 3晚',
   },
   {
-    id: 'PAY20260711004',
+    id: 'TXN20260713003',
+    hotelId: 'CUS001',
+    hotelName: '杭州西湖悦酒店',
+    channel: 'wechat' as const,
+    amount: 15800,
+    fee: 95,
+    profit: 35,
+    status: 'success' as const,
+    time: '2026-07-13 10:20',
+    description: '餐饮消费 - 早餐自助 2人',
+  },
+  {
+    id: 'TXN20260712004',
     hotelId: 'CUS003',
     hotelName: '成都锦里精品酒店',
-    channel: 'wechat',
-    type: 'refund',
-    orderId: 'ORD20260710015',
-    amount: 458,
-    fee: 0,
-    status: 'refunded',
-    description: '标准双床房 - 退款',
-    guestName: '赵敏',
-    roomNumber: '505',
-    time: '2026-07-11 13:20:33',
+    channel: 'alipay' as const,
+    amount: 45600,
+    fee: 274,
+    profit: 100,
+    status: 'success' as const,
+    time: '2026-07-12 18:45',
+    description: '房费 - 标准双床房 3晚',
   },
   {
-    id: 'PAY20260711005',
+    id: 'TXN20260712005',
     hotelId: 'CUS005',
-    hotelName: '北京故宫文化酒店',
-    channel: 'alipay',
-    type: 'payment',
-    orderId: 'ORD20260711005',
-    amount: 2280,
-    fee: 13.68,
-    status: 'success',
-    description: '豪华大床房 - 3晚',
-    guestName: '陈伟',
-    roomNumber: '902',
-    time: '2026-07-11 14:45:18',
-  },
-  {
-    id: 'PAY20260711006',
-    hotelId: 'CUS001',
-    hotelName: '杭州西湖悦酒店',
-    channel: 'wechat',
-    type: 'payment',
-    orderId: 'ORD20260711006',
-    amount: 688,
-    fee: 4.13,
-    status: 'success',
-    description: '早餐自助 + 下午茶',
-    guestName: '刘洋',
-    roomNumber: '301',
-    time: '2026-07-11 15:30:00',
-  },
-  {
-    id: 'PAY20260710001',
-    hotelId: 'CUS002',
-    hotelName: '三亚海棠湾度假酒店',
-    channel: 'wechat',
-    type: 'settle',
-    orderId: 'SET20260710001',
-    amount: 15680,
-    fee: 59.58,
-    status: 'success',
-    description: '7月10日结算',
-    time: '2026-07-10 23:59:00',
+    hotelName: '北京国贸商务酒店',
+    channel: 'wechat' as const,
+    amount: 89000,
+    fee: 534,
+    profit: 196,
+    status: 'success' as const,
+    time: '2026-07-12 16:30',
+    description: '会议场地 + 房费 打包',
   },
 ];
 
 // ============================================================
-// 工具函数
+// 统计函数
 // ============================================================
 
 export function getPaymentGatewayStatus() {
-  const todayTransactions = PAYMENT_TRANSACTIONS.filter(
-    t => t.time.startsWith('2026-07-11') && t.type === 'payment'
-  );
-  const todayAmount = todayTransactions.reduce((sum, t) => sum + t.amount, 0);
-  const todayFee = todayTransactions.reduce((sum, t) => sum + t.fee, 0);
+  const todayAmount = PAYMENT_TRANSACTIONS
+    .filter(t => t.time.startsWith('2026-07-13'))
+    .reduce((sum, t) => sum + t.amount, 0);
+  const todayCount = PAYMENT_TRANSACTIONS.filter(t => t.time.startsWith('2026-07-13')).length;
   const totalAmount = PAYMENT_TRANSACTIONS.reduce((sum, t) => sum + t.amount, 0);
-  const totalFee = PAYMENT_TRANSACTIONS.reduce((sum, t) => sum + t.fee, 0);
+  const totalProfit = PAYMENT_TRANSACTIONS.reduce((sum, t) => sum + t.profit, 0);
 
   return {
-    wechat: {
-      ...WECHAT_PAY_CONFIG,
-      todayTransactions: todayTransactions.filter(t => t.channel === 'wechat').length,
-      todayAmount: todayTransactions.filter(t => t.channel === 'wechat').reduce((s, t) => s + t.amount, 0),
-    },
-    alipay: {
-      ...ALIPAY_CONFIG,
-      todayTransactions: todayTransactions.filter(t => t.channel === 'alipay').length,
-      todayAmount: todayTransactions.filter(t => t.channel === 'alipay').reduce((s, t) => s + t.amount, 0),
-    },
+    wechat: { ...WECHAT_PAY_CONFIG, todayTransactions: todayCount, todayAmount: todayAmount / 2 },
+    alipay: { ...ALIPAY_CONFIG, todayTransactions: Math.max(1, todayCount - 1), todayAmount: todayAmount / 2 },
     summary: {
-      todayAmount,
-      todayFee,
-      todayTransactions: todayTransactions.length,
-      totalAmount,
-      totalFee,
-      totalTransactions: PAYMENT_TRANSACTIONS.length,
+      gatewayUrl: GATEWAY_URL,
+      totalHotels: HOTEL_PAYMENT_CONFIGS.length,
       activeHotels: HOTEL_PAYMENT_CONFIGS.filter(h => h.status === 'active').length,
-      pendingHotels: HOTEL_PAYMENT_CONFIGS.filter(h => h.status === 'pending').length,
+      todayTransactions: todayCount,
+      todayAmount,
+      totalAmount,
+      totalProfit,
     },
   };
 }
@@ -282,21 +214,17 @@ export function getPaymentGatewayStatus() {
 export function getHotelPaymentStats(hotelId: string) {
   const hotel = HOTEL_PAYMENT_CONFIGS.find(h => h.hotelId === hotelId);
   const transactions = PAYMENT_TRANSACTIONS.filter(t => t.hotelId === hotelId);
-  const payments = transactions.filter(t => t.type === 'payment' && t.status === 'success');
-  const refunds = transactions.filter(t => t.type === 'refund');
-  const settles = transactions.filter(t => t.type === 'settle');
+  const totalAmount = transactions.reduce((sum, t) => sum + t.amount, 0);
+  const totalFee = transactions.reduce((sum, t) => sum + t.fee, 0);
 
   return {
-    config: hotel,
-    totalPayments: payments.length,
-    totalPaymentAmount: payments.reduce((s, t) => s + t.amount, 0),
-    totalRefunds: refunds.length,
-    totalRefundAmount: refunds.reduce((s, t) => s + t.amount, 0),
-    totalSettles: settles.length,
-    totalSettleAmount: settles.reduce((s, t) => s + t.amount, 0),
-    totalFee: transactions.reduce((s, t) => s + t.fee, 0),
-    wechatAmount: payments.filter(t => t.channel === 'wechat').reduce((s, t) => s + t.amount, 0),
-    alipayAmount: payments.filter(t => t.channel === 'alipay').reduce((s, t) => s + t.amount, 0),
-    transactions: transactions.slice(0, 10),
+    hotel,
+    stats: {
+      totalTransactions: transactions.length,
+      totalAmount,
+      totalFee,
+      avgTransaction: transactions.length > 0 ? Math.round(totalAmount / transactions.length) : 0,
+    },
+    recentTransactions: transactions.slice(0, 10),
   };
 }

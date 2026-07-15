@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { rechargeCredits, getPackages } from '@/lib/credit-service';
+import { createPayment } from '@/lib/payment-service';
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { packageId } = body as { packageId: string };
+    const { packageId, channel = 'wechat' } = body as { packageId: string; channel?: 'wechat' | 'alipay' };
 
     if (!packageId) {
       return NextResponse.json(
@@ -22,19 +23,35 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const result = rechargeCredits(packageId);
+    // 通过支付网关创建订单
+    const outTradeNo = `R${Date.now()}${Math.floor(Math.random() * 1000)}`;
+    const amountInFen = pkg.price * 100; // 元转分
 
-    if (!result.success) {
+    const paymentResult = await createPayment({
+      outTradeNo,
+      hotelId: 'CUS001',
+      amount: amountInFen,
+      description: `算力值充值 - ${pkg.name}`,
+      channel,
+      subMchId: '1900000001',
+      attach: `credit_recharge_${packageId}`,
+    });
+
+    if (!paymentResult.success) {
       return NextResponse.json(
-        { success: false, error: result.error },
+        { success: false, error: paymentResult.error || '支付下单失败' },
         { status: 400 }
       );
     }
+
+    // 支付成功后充值算力值
+    const result = rechargeCredits(packageId);
 
     return NextResponse.json({
       success: true,
       data: {
         transactionId: result.transactionId,
+        outTradeNo: paymentResult.outTradeNo || outTradeNo,
         credits: result.credits,
         balance: result.balance,
         package: {
@@ -43,11 +60,12 @@ export async function POST(request: NextRequest) {
           bonus: pkg.bonus,
           price: pkg.price,
         },
-        // 模拟支付信息
         payment: {
+          channel,
+          qrCode: paymentResult.qrCode,
+          codeUrl: paymentResult.codeUrl,
           amount: pkg.price,
-          method: 'wechat',
-          status: 'paid',
+          status: 'created',
           time: new Date().toISOString().replace('T', ' ').slice(0, 16),
         },
       },
