@@ -53,6 +53,14 @@ export const FEATURE_COST: Record<string, { credits: number; label: string; mode
   'ai-knowledge': { credits: 8, label: '知识库问答', model: 'doubao' },
   'ai-translate': { credits: 5, label: '多语言翻译', model: 'doubao' },
   'ai-summary': { credits: 10, label: '数据摘要', model: 'deepseek' },
+  // AI 升级模块新增功能
+  'ai-function-calling': { credits: 15, label: 'AI工具调用', model: 'deepseek' },
+  'ai-revenue-optimize': { credits: 20, label: '收益优化建议', model: 'deepseek' },
+  'ai-member-analyze': { credits: 12, label: '会员画像分析', model: 'deepseek' },
+  'ai-member-personalize': { credits: 8, label: '客房个性化方案', model: 'doubao' },
+  'ai-member-marketing': { credits: 15, label: '智能营销方案', model: 'deepseek' },
+  'ai-workflow-execute': { credits: 10, label: '工作流AI判断', model: 'deepseek' },
+  'ai-ota-sync': { credits: 5, label: 'OTA渠道同步', model: 'doubao' },
 };
 
 // 模拟存储
